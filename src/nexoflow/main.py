@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from nexoflow.config import get_settings
+from nexoflow.iam.infrastructure.router import router as iam_router
 
 APPLICATION_TITLE: Final[str] = "NexoFlow API"
 HEALTH_ENDPOINT_PATH: Final[str] = "/health"
@@ -33,6 +34,7 @@ def create_app() -> FastAPI:
         methods=["GET"],
         response_model=HealthResponse,
     )
+    application.include_router(iam_router)
     return application
 
 
