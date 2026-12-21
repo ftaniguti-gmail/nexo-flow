@@ -1,11 +1,14 @@
 """FastAPI entrypoint for the NexoFlow platform."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Final
 
 from fastapi import FastAPI
 from pydantic import BaseModel
 
 from nexoflow.config import get_settings
+from nexoflow.iam.infrastructure.repositories import create_database_schema
 from nexoflow.iam.infrastructure.router import router as iam_router
 
 APPLICATION_TITLE: Final[str] = "NexoFlow API"
@@ -25,9 +28,16 @@ async def read_health() -> HealthResponse:
     return HealthResponse(service=get_settings().APP_NAME)
 
 
+@asynccontextmanager
+async def _lifespan(_application: FastAPI) -> AsyncIterator[None]:
+    """Initialize shared infrastructure when the API process starts."""
+    await create_database_schema()
+    yield
+
+
 def create_app() -> FastAPI:
     """Build and configure the FastAPI application instance."""
-    application = FastAPI(title=APPLICATION_TITLE)
+    application = FastAPI(title=APPLICATION_TITLE, lifespan=_lifespan)
     application.add_api_route(
         HEALTH_ENDPOINT_PATH,
         read_health,

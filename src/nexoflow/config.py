@@ -7,9 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_APP_NAME: Final[str] = "NexoFlow"
 DEFAULT_ENV: Final[str] = "development"
-DEFAULT_DATABASE_URL: Final[str] = (
-    "postgresql+asyncpg://nexoflow:nexoflow@localhost:5432/nexoflow"
-)
+DEFAULT_DATABASE_URL: Final[str] = "sqlite+aiosqlite:///./nexoflow.db"
 DEFAULT_JWT_SECRET_KEY: Final[str] = "nexoflow-dev-jwt-secret-change-me"
 
 

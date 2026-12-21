@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import cache
+from typing import Final
 from uuid import UUID
 
 from sqlalchemy import select
@@ -23,16 +24,31 @@ from nexoflow.iam.domain.models import (
 )
 from nexoflow.iam.infrastructure.db_models import (
     ApiKeyModel,
+    Base,
     MembershipModel,
     OrganizationModel,
     UserModel,
 )
 
+SQLITE_URL_PREFIX: Final[str] = "sqlite"
+
 
 @cache
 def get_engine() -> AsyncEngine:
     """Build the shared async database engine for the process."""
-    return create_async_engine(get_settings().DATABASE_URL)
+    database_url = get_settings().DATABASE_URL
+    if database_url.startswith(SQLITE_URL_PREFIX):
+        return create_async_engine(
+            database_url,
+            connect_args={"check_same_thread": False},
+        )
+    return create_async_engine(database_url)
+
+
+async def create_database_schema() -> None:
+    """Create all configured database tables when they do not exist."""
+    async with get_engine().begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
 
 
 @cache
